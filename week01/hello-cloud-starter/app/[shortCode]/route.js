@@ -1,10 +1,10 @@
-import { findUrlByShortCode } from "../../lib/db";
+import { getOriginalUrl } from "../../lib/cache";
 import { recordClick } from "../../lib/stats";
 
 export async function GET(request, { params }) {
   const { shortCode } = await params;
 
-  const originalUrl = await findUrlByShortCode(shortCode);
+  const { originalUrl, cacheStatus } = await getOriginalUrl(shortCode);
 
   // TODO
   // originalUrl이 존재하지 않는 경우
@@ -26,8 +26,10 @@ try {
   return new Response(null, {
     status: 307,
     headers: {
-      Location: originalUrl,
-      "Cache-Control": "no-store", },
+  Location: originalUrl,
+  "Cache-Control": "no-store",
+  "X-Cache": cacheStatus,
+},
   });
 
   
